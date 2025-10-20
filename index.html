@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your's Books</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <style>
+    :root {
+      --primary: #1b9c85;
+      --secondary: #edf8f6;
+      --text-dark: #1f1f1f;
+      --white: #ffffff;
+      --danger: #e63946;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background-color: var(--secondary);
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: var(--primary);
+      color: var(--white);
+      padding: 20px 40px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      letter-spacing: 1px;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 40px auto;
+      background: var(--white);
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      color: var(--primary);
+      margin-bottom: 10px;
+      font-size: 1.3rem;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    input {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      background-color: var(--primary);
+      color: var(--white);
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      font-weight: 500;
+    }
+
+    button:hover {
+      background-color: #158b74;
+    }
+
+    .search-box {
+      margin: 20px 0;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .search-box input {
+      width: 250px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 15px;
+    }
+
+    thead {
+      background-color: var(--primary);
+      color: var(--white);
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f6fefc;
+    }
+
+    tbody tr:hover {
+      background-color: #e0f5ef;
+    }
+
+    .btn-delete {
+      background-color: var(--danger);
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      color: var(--white);
+      cursor: pointer;
+    }
+
+    .btn-delete:hover {
+      background-color: #b92d3a;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background-color: var(--primary);
+      color: var(--white);
+      margin-top: 40px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📗 App Your's Book</h1>
+    <p style="margin: 0; font-size: 0.9rem;">Aplikasi untuk me-list buku-bukumu</p>
+  </header>
+
+  <main>
+    <h2>Tambah Buku Baru</h2>
+    <form id="formBuku">
+      <input type="text" id="judul" placeholder="Judul Buku" required>
+      <input type="text" id="penulis" placeholder="Penulis" required>
+      <input type="number" id="tahun" placeholder="Tahun Terbit" required>
+      <button type="submit">+ Tambah</button>
+    </form>
+
+    <div class="search-box">
+      <input type="text" id="cari" placeholder="🔍 Cari Judul Buku...">
+    </div>
+
+    <table id="tabelBuku">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Judul</th>
+          <th>Penulis</th>
+          <th>Tahun</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+
+  <footer>
+    &copy; 2025 Your's Book | Yan Syafiq Albari
+  </footer>
+
+  <script>
+    $(document).ready(function(){
+      let daftarBuku = JSON.parse(localStorage.getItem("daftarBuku")) || [];
+
+      function tampilkanBuku(filter = "") {
+        let tbody = $("#tabelBuku tbody");
+        tbody.empty();
+        daftarBuku
+          .filter(b => b.judul.toLowerCase().includes(filter.toLowerCase()))
+          .forEach((buku, index) => {
+            tbody.append(`
+              <tr>
+                <td>${index + 1}</td>
+                <td>${buku.judul}</td>
+                <td>${buku.penulis}</td>
+                <td>${buku.tahun}</td>
+                <td>
+                  <button class="btn-delete" data-index="${index}">Hapus</button>
+                </td>
+              </tr>
+            `);
+          });
+      }
+
+      $("#formBuku").submit(function(e){
+        e.preventDefault();
+        let buku = {
+          judul: $("#judul").val(),
+          penulis: $("#penulis").val(),
+          tahun: $("#tahun").val()
+        };
+        daftarBuku.push(buku);
+        localStorage.setItem("daftarBuku", JSON.stringify(daftarBuku));
+        tampilkanBuku();
+        this.reset();
+      });
+
+      $(document).on("click", ".btn-delete", function(){
+        let index = $(this).data("index");
+        if(confirm("Yakin ingin menghapus buku ini?")) {
+          daftarBuku.splice(index, 1);
+          localStorage.setItem("daftarBuku", JSON.stringify(daftarBuku));
+          tampilkanBuku($("#cari").val());
+        }
+      });
+
+      $("#cari").on("keyup", function(){
+        tampilkanBuku($(this).val());
+      });
+
+      tampilkanBuku();
+    });
+  </script>
+
+</body>
+</html>
